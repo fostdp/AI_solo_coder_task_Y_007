@@ -1,0 +1,264 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #eee;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    color: #4ecdc4;
+    text-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #a0a0a0;
+    font-size: 1.1rem;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.game-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.ecosystem-panel, .control-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ecosystem-panel h2, .control-panel h2, .chart-panel h2 {
+    color: #4ecdc4;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+}
+
+#ecosystemCanvas {
+    border-radius: 10px;
+    background: linear-gradient(180deg, #0d47a1 0%, #01579b 50%, #006064 100%);
+    box-shadow: 0 0 30px rgba(0, 150, 136, 0.3);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-label {
+    font-weight: 600;
+}
+
+.stat-label.producer {
+    color: #4caf50;
+}
+
+.stat-label.consumer {
+    color: #ff9800;
+}
+
+.stat-label.decomposer {
+    color: #9c27b0;
+}
+
+.control-panel {
+    min-width: 300px;
+}
+
+.control-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.control-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.control-section h3 {
+    color: #81d4fa;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.add-buttons, .simulation-controls, .data-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn {
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.producer-btn {
+    background: linear-gradient(135deg, #4caf50, #2e7d32);
+    color: white;
+}
+
+.consumer-btn {
+    background: linear-gradient(135deg, #ff9800, #e65100);
+    color: white;
+}
+
+.decomposer-btn {
+    background: linear-gradient(135deg, #9c27b0, #6a1b9a);
+    color: white;
+}
+
+.start-btn {
+    background: linear-gradient(135deg, #00c853, #009624);
+    color: white;
+}
+
+.pause-btn {
+    background: linear-gradient(135deg, #ffc107, #ff8f00);
+    color: white;
+}
+
+.reset-btn {
+    background: linear-gradient(135deg, #f44336, #c62828);
+    color: white;
+}
+
+.save-btn {
+    background: linear-gradient(135deg, #2196f3, #1565c0);
+    color: white;
+}
+
+.load-btn {
+    background: linear-gradient(135deg, #00bcd4, #00838f);
+    color: white;
+}
+
+.export-btn {
+    background: linear-gradient(135deg, #3f51b5, #283593);
+    color: white;
+}
+
+.speed-control {
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.speed-control label {
+    color: #b0bec5;
+    font-size: 0.9rem;
+}
+
+.speed-control input[type="range"] {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.speed-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4ecdc4;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+}
+
+.speed-control span {
+    color: #4ecdc4;
+    font-weight: 600;
+    min-width: 30px;
+    text-align: center;
+}
+
+.chart-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#chartCanvas {
+    width: 100%;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+    .game-container {
+        flex-direction: column;
+    }
+
+    #ecosystemCanvas {
+        width: 100%;
+        height: auto;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}

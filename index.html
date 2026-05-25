@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生态瓶种群博弈 - 基于规则引擎的生态系统模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #4ecdc4;
+            text-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            display: block;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0a1628 0%, #0d2137 100%);
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.2);
+        }
+
+        #ecosystemCanvas {
+            width: 100%;
+            max-height: 500px;
+        }
+
+        #chartCanvas {
+            width: 100%;
+            height: 200px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid rgba(78, 205, 196, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(78, 205, 196, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+        }
+
+        .pause-btn {
+            background: linear-gradient(135deg, #ff9800, #e65100);
+            color: white;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #f44336, #c62828);
+            color: white;
+        }
+
+        .producer-btn {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+        }
+
+        .consumer-btn {
+            background: linear-gradient(135deg, #ff9800, #e65100);
+            color: white;
+        }
+
+        .decomposer-btn {
+            background: linear-gradient(135deg, #9c27b0, #6a1b9a);
+            color: white;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #2196f3, #1565c0);
+            color: white;
+        }
+
+        .load-btn {
+            background: linear-gradient(135deg, #00bcd4, #00838f);
+            color: white;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #3f51b5, #283593);
+            color: white;
+        }
+
+        .speed-control {
+            margin-top: 10px;
+        }
+
+        .speed-control label {
+            display: block;
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        .speed-control input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .speed-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4ecdc4;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        .species-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .species-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .species-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌿 生态瓶种群博弈</h1>
+            <p class="subtitle">基于规则引擎的生态系统模拟 - 观察生产者、消费者和分解者的动态平衡</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-container">
+                <div class="canvas-wrapper">
+                    <canvas id="ecosystemCanvas" width="800" height="500"></canvas>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartCanvas" width="800" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="control-section">
+                    <h3>📊 种群统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">生产者</div>
+                            <div class="stat-value" id="producerCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">消费者</div>
+                            <div class="stat-value" id="consumerCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">分解者</div>
+                            <div class="stat-value" id="decomposerCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">总能量</div>
+                            <div class="stat-value" id="totalEnergy">0</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <span style="color: #888;">模拟时间: </span>
+                        <span id="simulationTime" style="color: #4ecdc4; font-weight: bold;">0</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🎮 模拟控制</h3>
+                    <button id="startBtn" class="btn start-btn">▶️ 开始模拟</button>
+                    <button id="pauseBtn" class="btn pause-btn" disabled>⏸️ 暂停模拟</button>
+                    <button id="resetBtn" class="btn reset-btn">🔄 重置模拟</button>
+                    
+                    <div class="speed-control">
+                        <label>模拟速度: <span id="speedValue">1x</span></label>
+                        <input type="range" id="speedSlider" min="0.5" max="3" step="0.1" value="1">
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🌱 添加物种</h3>
+                    <button id="addProducerBtn" class="btn producer-btn">🌿 添加生产者</button>
+                    <button id="addConsumerBtn" class="btn consumer-btn">🐟 添加消费者</button>
+                    <button id="addDecomposerBtn" class="btn decomposer-btn">🍄 添加分解者</button>
+                    
+                    <div class="species-info" style="margin-top: 15px;">
+                        <div class="species-item">
+                            <div class="species-color" style="background: #4caf50;"></div>
+                            <span>生产者 - 通过光合作用产生能量</span>
+                        </div>
+                        <div class="species-item">
+                            <div class="species-color" style="background: #ff9800;"></div>
+                            <span>消费者 - 捕食生产者获取能量</span>
+                        </div>
+                        <div class="species-item">
+                            <div class="species-color" style="background: #9c27b0;"></div>
+                            <span>分解者 - 分解死亡生物获取能量</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>💾 数据管理</h3>
+                    <button id="saveBtn" class="btn save-btn">💾 保存配置</button>
+                    <button id="loadBtn" class="btn load-btn">📂 加载配置</button>
+                    <button id="exportBtn" class="btn export-btn">📤 导出数据</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>🧪 系统测试</h3>
+                    <button id="runTestsBtn" class="btn" style="background: linear-gradient(135deg, #9c27b0, #6a1b9a); color: white;">🔬 运行所有测试</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>💡 提示: 点击生态瓶画布可以随机添加生物 | 保持三种生物的适当比例以维持生态系统稳定</p>
+        </div>
+    </div>
+
+    <script type="module" src="/src/app.js"></script>
+</body>
+</html>
